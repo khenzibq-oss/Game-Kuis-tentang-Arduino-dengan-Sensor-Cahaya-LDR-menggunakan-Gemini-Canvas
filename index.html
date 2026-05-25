@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Sensor Arduino</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-in { animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-slate-900 text-white font-sans min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="max-w-2xl w-full bg-slate-800 rounded-3xl p-8 shadow-2xl border border-slate-700">
+        <!-- Halaman Awal -->
+        <div id="page-welcome" class="text-center fade-in">
+            <h1 class="text-4xl font-bold mb-4 text-blue-400">Selamat Datang, Pemula!</h1>
+            <p class="mb-8 text-slate-300">Siap menjelajahi dunia Arduino dan sensor LDR? Kumpulkan XP dan jadilah ahli mikrokontroler!</p>
+            <button onclick="showPage('page-login')" class="bg-blue-600 hover:bg-blue-500 px-8 py-3 rounded-full font-bold transition">Mulai Petualangan</button>
+        </div>
+
+        <!-- Halaman Login -->
+        <div id="page-login" class="hidden fade-in">
+            <h2 class="text-2xl font-bold mb-6">Siapa namamu?</h2>
+            <input type="text" id="username" placeholder="Masukkan nama..." class="w-full p-4 rounded-xl bg-slate-700 border border-slate-600 mb-4 focus:outline-none focus:border-blue-500">
+            <button onclick="startGame()" class="w-full bg-green-600 hover:bg-green-500 py-3 rounded-xl font-bold">Lanjut ke Misi</button>
+        </div>
+
+        <!-- Halaman Kuis -->
+        <div id="page-quiz" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <span id="mission-info" class="text-blue-400 font-bold">Misi 1</span>
+                <span id="xp-display" class="text-yellow-400 font-bold">XP: 0</span>
+            </div>
+            <h2 id="question" class="text-xl mb-6 font-semibold">Pertanyaan muncul di sini?</h2>
+            <div id="options" class="grid gap-3"></div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            { q: "Pin berapakah yang digunakan untuk LED Hijau?", a: ["11", "10", "A0", "5"], correct: "11" },
+            { q: "Apa fungsi dari Serial.begin(9600)?", a: ["Memulai komunikasi Serial", "Menghidupkan LED", "Membaca LDR", "Reset Arduino"], correct: "Memulai komunikasi Serial" },
+            { q: "Berapakah nilai analog LDR jika sangat gelap?", a: ["1023", "0", "500", "300"], correct: "1023" },
+            { q: "Jika LDR > 600, apa status LED?", a: ["Keduanya ON", "Keduanya Mati", "Hijau ON", "Biru ON"], correct: "Keduanya ON" },
+            { q: "Berapa range nilai LDR untuk kondisi remang?", a: ["300-600", "0-300", ">600", "<100"], correct: "300-600" }
+        ];
+
+        let state = { name: "", xp: 0, mission: 1, currentQ: 0 };
+
+        function showPage(id) {
+            document.querySelectorAll('#app > div').forEach(div => div.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function startGame() {
+            state.name = document.getElementById('username').value || "Cadet";
+            showPage('page-quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const qData = quizData[state.currentQ % quizData.length];
+            document.getElementById('mission-info').innerText = `Misi ${state.mission} - Kuis ${state.currentQ + 1}/5`;
+            document.getElementById('question').innerText = qData.q;
+            const optDiv = document.getElementById('options');
+            optDiv.innerHTML = '';
+            
+            [...qData.a].sort(() => Math.random() - 0.5).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-4 bg-slate-700 hover:bg-slate-600 rounded-xl transition";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, qData.correct);
+                optDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(answer, correct) {
+            if (answer === correct) {
+                state.xp += 100;
+                document.getElementById('xp-display').innerText = `XP: ${state.xp}`;
+            }
+            state.currentQ++;
+            if (state.currentQ % 5 === 0) {
+                state.mission++;
+                if (state.mission > 7) {
+                    alert(`Selamat ${state.name}! Kamu telah menyelesaikan semua misi dengan XP: ${state.xp}`);
+                    location.reload();
+                } else {
+                    alert("Lanjut ke misi berikutnya!");
+                    loadQuestion();
+                }
+            } else {
+                loadQuestion();
+            }
+        }
+    </script>
+</body>
+</html>
